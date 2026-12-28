@@ -7,6 +7,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.asciidoctor.ast.ContentNode;
+import org.asciidoctor.ast.StructuralNode;
 import org.asciidoctor.extension.InlineMacroProcessor;
 import org.asciidoctor.log.LogRecord;
 import org.asciidoctor.log.Severity;
@@ -20,6 +21,13 @@ public class JiraLinkMacro extends InlineMacroProcessor {
 
     public JiraLinkMacro(String macroName, Map<String, Object> config) {
         super(macroName, config);
+    }
+
+    /**
+     * Called by AsciidoctorJ 3, which searches exactly these types: do not change them. AsciidoctorJ 2 calls the other method.
+     */
+    public ContentNode process(StructuralNode parent, String target, Map<String, Object> attributes) {
+        return (ContentNode) process((ContentNode) parent, target, attributes);
     }
 
     @Override

@@ -12,8 +12,7 @@ import java.util.List;
 
 import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.Asciidoctor.Factory;
-import org.asciidoctor.AttributesBuilder;
-import org.asciidoctor.OptionsBuilder;
+import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
 import org.asciidoctor.log.LogRecord;
 import org.asciidoctor.log.Severity;
@@ -75,19 +74,35 @@ public class JiraLinkTest {
         InMemoryLogHanlder logHandler = new InMemoryLogHanlder();
         asciidoctor.registerLogHandler(logHandler);
 
-        AttributesBuilder attributesBuilder = AttributesBuilder.attributes()
-                .setAnchors(false)
-                .sectionNumbers(false);
-
-        OptionsBuilder optionsBuilder = OptionsBuilder.options()
-                .attributes(attributesBuilder)
-                .baseDir(exampleFolder.toFile())
-                .docType("article")
-                .safe(SafeMode.UNSAFE);
-        String html = asciidoctor.convert(content, optionsBuilder);
+        Options options = createOptions();
+        options.setBaseDir(exampleFolder.toFile()
+                .getAbsolutePath());
+        options.setDocType("article");
+        options.setSafe(SafeMode.UNSAFE);
+        String html = asciidoctor.convert(content, options);
 
         assertThat(html).isEqualTo(expected);
 
         return logHandler.getLogs();
+    }
+
+    /**
+     * Creates the options with any version of AsciidoctorJ: the constructor is not public since the version 3, and 'builder()' is new in the version 2.5.
+     */
+    private static Options createOptions() {
+        try {
+            try {
+                Object builder = Options.class.getMethod("builder")
+                        .invoke(null);
+                return (Options) builder.getClass()
+                        .getMethod("build")
+                        .invoke(builder);
+            } catch (NoSuchMethodException e) {
+                return Options.class.getConstructor()
+                        .newInstance();
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not create the options", e);
+        }
     }
 }
